@@ -1,0 +1,1334 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Bucket List at 20" />
+  <meta name="application-name" content="Bucket List at 20" />
+  <meta name="theme-color" content="#FAF6F0" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#171615" media="(prefers-color-scheme: dark)" />
+  <meta name="description" content="Bucket List at 20 — 스무 살 버킷리스트 100개" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <title>Bucket List at 20</title>
+  <style>
+    /*
+      Off-phone look brainstorm:
+      1. Warm silver-ringed ruled notebook (matches her handwritten 2027 bucket list pages — cream-stone ruled paper, ink stamps)
+      2. Vintage passport stamp rally booklet (deep teal cover, circular customs stamps)
+      3. Corkboard photo wall with pinned polaroid slips (warm cork tan, tape strips)
+
+      Chosen: 2027 ruled ring-notebook with playful ink stamps & handwritten title.
+      Ground: warm off-white notebook paper (#FAF6F0) in light mode, cozy night-desk charcoal (#1A1918) in dark mode.
+      Ink & accents: espresso ink (#26211D / #F2EDE6), coral-rose stamp (#E05A6D), soft sage done tint, subtle pencil rules.
+    */
+
+    :root {
+      --bg: #FAF6F0;
+      --paper: #FFFDF9;
+      --paper-2: #F3ECE2;
+      --rule: rgba(68, 54, 42, 0.11);
+      --margin-line: rgba(224, 90, 109, 0.28);
+      --ink: #26211D;
+      --ink-muted: #6E6258;
+      --ink-faint: #9B8E82;
+      --accent: #E05A6D;
+      --accent-soft: rgba(224, 90, 109, 0.12);
+      --accent-ink: #FFFFFF;
+      --done-bg: rgba(94, 154, 114, 0.10);
+      --done-ink: #2D6A43;
+      --done-border: rgba(45, 106, 67, 0.28);
+      --ring: #C9C1B7;
+      --ring-hole: #E4DDD2;
+      --shadow: 0 10px 28px rgba(42, 31, 20, 0.08);
+      --shadow-sm: 0 2px 8px rgba(42, 31, 20, 0.06);
+      --radius: 16px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171615;
+        --paper: #211F1D;
+        --paper-2: #2A2724;
+        --rule: rgba(242, 237, 230, 0.09);
+        --margin-line: rgba(235, 118, 134, 0.30);
+        --ink: #F2EDE6;
+        --ink-muted: #B6ABA0;
+        --ink-faint: #877C72;
+        --accent: #EB7686;
+        --accent-soft: rgba(235, 118, 134, 0.16);
+        --accent-ink: #1D1214;
+        --done-bg: rgba(114, 189, 140, 0.13);
+        --done-ink: #8CD3A5;
+        --done-border: rgba(140, 211, 165, 0.30);
+        --ring: #5C554E;
+        --ring-hole: #141312;
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      background-image:
+        linear-gradient(to right, transparent 34px, var(--margin-line) 34px, var(--margin-line) 35px, transparent 35px),
+        repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--rule) 31px, var(--rule) 32px);
+      background-attachment: local;
+      padding: 18px 14px calc(36px + env(safe-area-inset-bottom));
+    }
+
+    .app-shell {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* Spiral ring binder top header */
+    .notebook-head {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 20px;
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rings-bar {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 10px 12px;
+      margin-bottom: 6px;
+      border-bottom: 1.5px dashed var(--rule);
+    }
+
+    .ring-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--ring-hole);
+      box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.22), 0 0 0 2px var(--ring);
+    }
+
+    .title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-family: "Gaegu", "Jua", "Pretendard", sans-serif;
+      font-size: 32px;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .dice-btn {
+      appearance: none;
+      border: 1.5px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 10px 14px;
+      min-height: 44px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .dice-btn:active { transform: scale(0.95); }
+
+    .stats-grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--paper-2);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: "Gaegu", "Pretendard", sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--ink);
+    }
+
+    .stat-num.accent { color: var(--accent); }
+    .stat-num.done { color: var(--done-ink); }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .progress-wrap {
+      margin-top: 12px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--paper-2);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--rule);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #F29C6B);
+      border-radius: 999px;
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Random pick spotlight */
+    .spotlight {
+      display: none;
+      background: var(--paper);
+      border: 2px solid var(--accent);
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .spotlight.open { display: block; }
+
+    .spotlight-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .spotlight-text {
+      font-family: "Gaegu", "Pretendard", sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      line-height: 1.25;
+    }
+
+    .spotlight-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .search-input:focus { border-color: var(--accent); }
+
+    .add-toggle-btn {
+      appearance: none;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease;
+    }
+
+    .add-toggle-btn:active { transform: scale(0.95); }
+
+    .chip-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+      min-width: 0;
+    }
+
+    .chip-strip::-webkit-scrollbar { display: none; }
+
+    .chip {
+      appearance: none;
+      flex: 0 0 auto;
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .chip.active {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    /* Add new item panel */
+    .add-panel {
+      display: none;
+      background: var(--paper);
+      border: 1.5px dashed var(--accent);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .add-panel.open { display: flex; flex-direction: column; gap: 10px; }
+
+    .add-panel h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--rule);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .field-textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .field-input:focus, .field-select:focus, .field-textarea:focus { border-color: var(--accent); }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      appearance: none;
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--rule);
+      background: var(--paper-2);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .btn.danger {
+      color: #B42318;
+      background: rgba(180, 35, 24, 0.08);
+      border-color: rgba(180, 35, 24, 0.25);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .btn.danger { color: #FCA5A5; background: rgba(252, 165, 165, 0.12); }
+    }
+
+    /* Bucket list */
+    .list-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cat-group {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--paper-2);
+      border-bottom: 1px solid var(--rule);
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .cat-count {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 720px) {
+      .items-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .item-row:nth-child(odd) {
+        border-right: 1px solid var(--rule);
+      }
+    }
+
+    .item-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--rule);
+      transition: background 0.15s ease;
+    }
+
+    .item-row:last-child { border-bottom: none; }
+
+    .item-row.done {
+      background: var(--done-bg);
+    }
+
+    .stamp-btn {
+      appearance: none;
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      margin: -4px 0 -4px -4px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .stamp-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 2px solid var(--ink-faint);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: transparent;
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .item-row.done .stamp-circle {
+      border-color: var(--done-ink);
+      background: var(--done-ink);
+      color: #FFFFFF;
+      transform: rotate(-8deg) scale(1.06);
+      box-shadow: 0 2px 6px rgba(45, 106, 67, 0.25);
+    }
+
+    .item-body {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+
+    .item-top {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .item-num {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      color: var(--ink-faint);
+      flex: 0 0 auto;
+    }
+
+    .item-text {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .item-row.done .item-text {
+      text-decoration: line-through;
+      color: var(--done-ink);
+      opacity: 0.88;
+    }
+
+    .item-meta {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .meta-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--paper-2);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .item-row.done .meta-tag {
+      background: rgba(45, 106, 67, 0.14);
+      color: var(--done-ink);
+    }
+
+    .edit-btn {
+      appearance: none;
+      flex: 0 0 auto;
+      min-width: 40px;
+      min-height: 40px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--ink-faint);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .edit-btn:active { background: var(--paper-2); }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      background: var(--paper);
+      border: 1px dashed var(--rule);
+      border-radius: 18px;
+      color: var(--ink-muted);
+      font-size: 14px;
+    }
+
+    /* Open slots 88~100 banner */
+    .open-slots-card {
+      background: var(--paper);
+      border: 1.5px dashed var(--rule);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .open-slots-card strong {
+      font-family: "Gaegu", "Pretendard", sans-serif;
+      font-size: 20px;
+      display: block;
+    }
+
+    .open-slots-card span {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* Modal for editing note/date or deleting custom item */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 15, 13, 0.52);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px 12px calc(16px + env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--paper);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: slideUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal h3 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.35;
+    }
+
+    .modal label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: var(--paper);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+      white-space: nowrap;
+      box-shadow: var(--shadow);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96) translateY(-6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="notebook-head">
+      <div class="rings-bar" aria-hidden="true">
+        <span class="ring-dot"></span><span class="ring-dot"></span><span class="ring-dot"></span>
+        <span class="ring-dot"></span><span class="ring-dot"></span><span class="ring-dot"></span>
+        <span class="ring-dot"></span>
+      </div>
+
+      <div class="title-row">
+        <div class="title-block">
+          <h1>Bucket List at 20</h1>
+          <p class="subtitle">직접 쓴 87개 + 빈 칸 채워 100개 완성하기</p>
+        </div>
+        <button class="dice-btn" id="randomBtn" type="button">🎲 랜덤 뽑기</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num done" id="statDone">0</div>
+          <div class="stat-label">달성</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statTotal">87</div>
+          <div class="stat-label">작성됨</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num accent" id="statRemain">13</div>
+          <div class="stat-label">100까지 빈 칸</div>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="progressLabel">달성률 0%</span>
+          <span id="progressRatio">0 / 87</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="spotlight" id="spotlight" aria-live="polite">
+      <div class="spotlight-head">
+        <span>✨ 오늘의 버킷 추천</span>
+        <button type="button" id="closeSpotlight" style="background:none;border:none;color:var(--ink-muted);font-size:16px;cursor:pointer;padding:2px 6px;">✕</button>
+      </div>
+      <p class="spotlight-text" id="spotlightText"></p>
+      <div class="spotlight-actions">
+        <button class="btn primary" type="button" id="spotlightDoneBtn">✅ 달성 도장 찍기</button>
+        <button class="btn" type="button" id="spotlightAgainBtn">다시 뽑기</button>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="search-row">
+        <input class="search-input" id="searchInput" type="search" placeholder="키워드 검색 (예: 일본, 한강, 자격증)" />
+        <button class="add-toggle-btn" id="addToggleBtn" type="button">+ 추가</button>
+      </div>
+
+      <div class="add-panel" id="addPanel">
+        <h3 id="addPanelTitle">✨ 새 버킷리스트 추가 (88번)</h3>
+        <input class="field-input" id="newItemText" type="text" placeholder="하고 싶은 일을 적어 봐!" maxlength="80" />
+        <select class="field-select" id="newItemCat"></select>
+        <div class="btn-row">
+          <button class="btn" type="button" id="cancelAddBtn">취소</button>
+          <button class="btn primary" type="button" id="saveAddBtn">저장</button>
+        </div>
+      </div>
+
+      <div class="chip-strip" id="chipStrip"></div>
+    </section>
+
+    <main class="list-section" id="listSection"></main>
+
+    <section class="open-slots-card" id="openSlotsCard">
+      <div>
+        <strong id="openSlotsTitle">100개까지 13칸 남았어!</strong>
+        <span id="openSlotsDesc">떠오르는 거 있을 때마다 하나씩 채워 봐.</span>
+      </div>
+      <button class="btn primary" type="button" id="openSlotsAddBtn">채우기</button>
+    </section>
+  </div>
+
+  <!-- Detail / Note / Date Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 id="modalTitle"></h3>
+      <div id="customTextWrap" style="display:none;">
+        <label for="modalTextInput">내용</label>
+        <input class="field-input" id="modalTextInput" type="text" maxlength="80" />
+      </div>
+      <div>
+        <label for="modalDateInput">달성 날짜</label>
+        <input class="field-input" id="modalDateInput" type="date" />
+      </div>
+      <div>
+        <label for="modalNoteInput">메모 (어디서, 누구랑, 후기)</label>
+        <textarea class="field-textarea" id="modalNoteInput" placeholder="작은 기록을 남겨 둬도 좋아!"></textarea>
+      </div>
+      <div class="btn-row" style="justify-content:space-between;">
+        <button class="btn danger" type="button" id="modalDeleteBtn" style="display:none;">삭제</button>
+        <div style="display:flex;gap:8px;margin-left:auto;">
+          <button class="btn" type="button" id="modalCancelBtn">닫기</button>
+          <button class="btn primary" type="button" id="modalSaveBtn">저장</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const CATEGORIES = [
+      { id: "travel", label: "✈️ 여행·나들이" },
+      { id: "activity", label: "🌊 액티비티·계절" },
+      { id: "food", label: "🍽️ 음식·카페·술" },
+      { id: "craft", label: "🎨 만들기·취미" },
+      { id: "culture", label: "🎭 문화·파티" },
+      { id: "record", label: "💌 기록·사람" },
+      { id: "goal", label: "🎯 목표·봉사·쇼핑" }
+    ];
+
+    const BASE_ITEMS = [
+      // 여행·나들이 (16)
+      { id: 1, cat: "travel", text: "일본 가서 라멘 먹기" },
+      { id: 2, cat: "travel", text: "홍콩 여행 가서 꽃 사기" },
+      { id: 3, cat: "travel", text: "터키 여행 가서 해적선 타기" },
+      { id: 4, cat: "travel", text: "몽골 여행 가서 낙타 스냅 사진 촬영 하기" },
+      { id: 5, cat: "travel", text: "후지산 보이는 온천 여행" },
+      { id: 6, cat: "travel", text: "일본에 인도 카레 먹으러 가기" },
+      { id: 7, cat: "travel", text: "제주도 2주 살기" },
+      { id: 8, cat: "travel", text: "제주도 운전" },
+      { id: 9, cat: "travel", text: "여수 밤바다 가서 여수 밤바다 부르기" },
+      { id: 10, cat: "travel", text: "지하철 타고 여행하기 (gpt 추천 코스)" },
+      { id: 11, cat: "travel", text: "즉흥으로 여행 떠나기 (ex 당일치기로 갔다가 1박 2일)" },
+      { id: 12, cat: "travel", text: "카라반 캠핑 하기" },
+      { id: 13, cat: "travel", text: "촌캉스 하기" },
+      { id: 14, cat: "travel", text: "템플 스테이 하기" },
+      { id: 15, cat: "travel", text: "계곡 1박 2일" },
+      { id: 16, cat: "travel", text: "게스트 하우스에서 만난 사람들이랑 여행하기" },
+      // 액티비티·계절 (18)
+      { id: 17, cat: "activity", text: "벚꽃 보러 피크닉 가기" },
+      { id: 18, cat: "activity", text: "우연히 말고 시간 내서 꽃 구경 가기 (꽃 축제)" },
+      { id: 19, cat: "activity", text: "도시락 싸서 피크닉" },
+      { id: 20, cat: "activity", text: "도시락 싸서 등산 가기" },
+      { id: 21, cat: "activity", text: "여름에 바다 가서 물놀이 하기 (2박 3일)" },
+      { id: 22, cat: "activity", text: "서핑 배우기" },
+      { id: 23, cat: "activity", text: "파라 세일링 하기 (삼각대 들고!)" },
+      { id: 24, cat: "activity", text: "배 타고 쭈꾸미 낚시" },
+      { id: 25, cat: "activity", text: "갯벌 가서 조개 캐기" },
+      { id: 26, cat: "activity", text: "번지 점프 하기 (목표 외치기)" },
+      { id: 27, cat: "activity", text: "한강 크루즈 타기" },
+      { id: 28, cat: "activity", text: "눈썰매 타러 가기" },
+      { id: 29, cat: "activity", text: "눈싸움 하고 눈사람 만들어서 냉동실에 얼리기" },
+      { id: 30, cat: "activity", text: "비 오는 날 우산 없이 나가서 비 맞고 놀기" },
+      { id: 31, cat: "activity", text: "교복 입고 놀이동산 가기" },
+      { id: 32, cat: "activity", text: "찜질방 가서 하루 자기" },
+      { id: 33, cat: "activity", text: "아쿠아리움 1박 2일" },
+      { id: 34, cat: "activity", text: "좋아하는 사람이랑 첫눈 보기" },
+      // 음식·카페·술 (14)
+      { id: 35, cat: "food", text: "오뎅 바 가서 혼술하기" },
+      { id: 36, cat: "food", text: "파인다이닝 가보기" },
+      { id: 37, cat: "food", text: "삼겹살 데이에 삼겹살에 소주 먹기" },
+      { id: 38, cat: "food", text: "바다 가서 조개 구이 먹기" },
+      { id: 39, cat: "food", text: "한강에서 치맥하기" },
+      { id: 40, cat: "food", text: "술 들고 시장 가서 안주랑 먹기" },
+      { id: 41, cat: "food", text: "새벽에 편의점 진실의 의자에서 술 마시며 떠들기" },
+      { id: 42, cat: "food", text: "야장 가서 술 마시기" },
+      { id: 43, cat: "food", text: "피자 만들고 나눠 먹기" },
+      { id: 44, cat: "food", text: "호떡 만들기 (속에 재료 다양하게)" },
+      { id: 45, cat: "food", text: "붕어빵 만들기 (새로운 맛 창작)" },
+      { id: 46, cat: "food", text: "보일링 씨푸드 해먹기 (집!)" },
+      { id: 47, cat: "food", text: "직접 잡은 문어 넣고 라멘 끓이기" },
+      { id: 48, cat: "food", text: "인도 카레 맛집 한국에서 찾기" },
+      // 만들기·취미 (12)
+      { id: 49, cat: "craft", text: "악기 하나 배워서 좋아하는 노래 연주하기 (동영상 촬영)" },
+      { id: 50, cat: "craft", text: "도자기 원데이 클래스 가기" },
+      { id: 51, cat: "craft", text: "안경 만들기 (원데이 클래스)" },
+      { id: 52, cat: "craft", text: "시계 만들기" },
+      { id: 53, cat: "craft", text: "굳이데이 돌림판 만들기" },
+      { id: 54, cat: "craft", text: "쉬는 날 놀거리로 뽑기판 만들기" },
+      { id: 55, cat: "craft", text: "동네 단골 카페 하나 정해서 직접 만든 코스터 선물하기" },
+      { id: 56, cat: "craft", text: "2027 단골 카페 다섯 개 기록하기" },
+      { id: 57, cat: "craft", text: "식물 한 가지 키우기" },
+      { id: 58, cat: "craft", text: "도서관에서 하루 종일 있기" },
+      { id: 59, cat: "craft", text: "만화카페 하루 종일 있기" },
+      { id: 60, cat: "craft", text: "필름 카메라 하루에 다 쓰고 인화해서 방에 전시하기" },
+      // 문화·파티 (7)
+      { id: 61, cat: "culture", text: "페스티벌 가기" },
+      { id: 62, cat: "culture", text: "서재페 가서 돗자리 깔고 맥주나 하이볼 마시기" },
+      { id: 63, cat: "culture", text: "밴드 공연 보러 가기 (세 개)" },
+      { id: 64, cat: "culture", text: "대학로에서 연극 보기" },
+      { id: 65, cat: "culture", text: "독립 영화관 가서 끌리는 영화 보고 작가님께 연락하기" },
+      { id: 66, cat: "culture", text: "생일 파티 거하게 하기" },
+      { id: 67, cat: "culture", text: "친구들이랑 드레스 입고 파티하기" },
+      // 기록·사람 (11)
+      { id: 68, cat: "record", text: "새해 일출 보기 (소원 세가지)" },
+      { id: 69, cat: "record", text: "카운트 다운 하는 순간 기록하기" },
+      { id: 70, cat: "record", text: "스무 살 첫 날과 마지막 날 같은 장소에서 사진 찍기" },
+      { id: 71, cat: "record", text: "민증 들고 사진 찍기" },
+      { id: 72, cat: "record", text: "30살의 나에게 영상 편지 남기기" },
+      { id: 73, cat: "record", text: "스무 명한테 편지 쓰기" },
+      { id: 74, cat: "record", text: "위스키 잔 사서 스무살 기념하기 (회전하는 위스키 잔)" },
+      { id: 75, cat: "record", text: "여행지에서 새로운 사람 사귀기" },
+      { id: 76, cat: "record", text: "한강에서 밤새 떠들기" },
+      { id: 77, cat: "record", text: "소개팅 어플로 소개팅 해보기" },
+      { id: 78, cat: "record", text: "누군가의 버킷리스트 이뤄주기" },
+      // 목표·봉사·쇼핑 (9)
+      { id: 79, cat: "goal", text: "100만원 모으기" },
+      { id: 80, cat: "goal", text: "운동 등록하기" },
+      { id: 81, cat: "goal", text: "운전 면허 따고 엄마 옆에 태워주기" },
+      { id: 82, cat: "goal", text: "자격증 취득하기" },
+      { id: 83, cat: "goal", text: "바리스타 자격증 취득" },
+      { id: 84, cat: "goal", text: "연탄 봉사하기" },
+      { id: 85, cat: "goal", text: "헌혈 스무 번 하기" },
+      { id: 86, cat: "goal", text: "180cm 큰 트리 구매하기" },
+      { id: 87, cat: "goal", text: "인형뽑기 기계 사기" }
+    ];
+
+    const FILTERS = [
+      { id: "all", label: "전체" },
+      { id: "todo", label: "남은 것" },
+      { id: "done", label: "달성함" },
+      ...CATEGORIES
+    ];
+
+    let activeFilter = sessionStorage.getItem("bl27_filter") || "all";
+    let searchQuery = "";
+    let currentSpotlightId = null;
+    let editingId = null;
+
+    function getCustomItems() {
+      const list = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("custom_")) {
+          const id = Number(k.slice(7));
+          if (!Number.isFinite(id)) continue;
+          try {
+            const parsed = JSON.parse(localStorage.getItem(k));
+            if (parsed && parsed.text && parsed.cat) {
+              list.push({ id, cat: parsed.cat, text: parsed.text, custom: true });
+            }
+          } catch (_) {}
+        }
+      }
+      return list.sort((a, b) => a.id - b.id);
+    }
+
+    function getAllItems() {
+      return [...BASE_ITEMS, ...getCustomItems()];
+    }
+
+    function isDone(id) {
+      return localStorage.getItem("done_" + id) === "1";
+    }
+
+    function getDate(id) {
+      return localStorage.getItem("date_" + id) || "";
+    }
+
+    function getNote(id) {
+      return localStorage.getItem("note_" + id) || "";
+    }
+
+    function nextCustomId() {
+      const custom = getCustomItems();
+      if (!custom.length) return 88;
+      return Math.max(87, ...custom.map(c => c.id)) + 1;
+    }
+
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 1900);
+    }
+
+    function toggleDone(id) {
+      const nowDone = !isDone(id);
+      if (nowDone) {
+        localStorage.setItem("done_" + id, "1");
+        if (!getDate(id)) localStorage.setItem("date_" + id, todayISO());
+        showToast("도장 쾅! 하나 이뤘다 🎉");
+      } else {
+        localStorage.removeItem("done_" + id);
+        showToast("다시 도전 목록으로 옮겼어");
+      }
+      render();
+    }
+
+    function renderChips() {
+      const strip = document.getElementById("chipStrip");
+      strip.innerHTML = "";
+      FILTERS.forEach(f => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (activeFilter === f.id ? " active" : "");
+        btn.textContent = f.label;
+        btn.onclick = () => {
+          activeFilter = f.id;
+          sessionStorage.setItem("bl27_filter", activeFilter);
+          renderChips();
+          renderList();
+        };
+        strip.appendChild(btn);
+      });
+    }
+
+    function renderStats(all) {
+      const doneCount = all.filter(it => isDone(it.id)).length;
+      const total = all.length;
+      const remain = Math.max(0, 100 - total);
+      const pct = total ? Math.round((doneCount / total) * 100) : 0;
+
+      document.getElementById("statDone").textContent = String(doneCount);
+      document.getElementById("statTotal").textContent = String(total);
+      document.getElementById("statRemain").textContent = String(remain);
+      document.getElementById("progressLabel").textContent = `달성률 ${pct}%`;
+      document.getElementById("progressRatio").textContent = `${doneCount} / ${total}`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+
+      const openCard = document.getElementById("openSlotsCard");
+      if (remain > 0) {
+        openCard.style.display = "flex";
+        document.getElementById("openSlotsTitle").textContent = `100개까지 ${remain}칸 남았어!`;
+        document.getElementById("openSlotsDesc").textContent = `지금 ${total}개 작성됨 · 떠오를 때마다 하나씩 채워 봐.`;
+      } else {
+        openCard.style.display = "flex";
+        document.getElementById("openSlotsTitle").textContent = "와! 버킷리스트 100개 완성 🎉";
+        document.getElementById("openSlotsDesc").textContent = `더 추가하고 싶으면 언제든 눌러서 적어 줘.`;
+      }
+    }
+
+    function createItemEl(item) {
+      const done = isDone(item.id);
+      const date = getDate(item.id);
+      const note = getNote(item.id);
+
+      const row = document.createElement("div");
+      row.className = "item-row" + (done ? " done" : "");
+
+      const stampBtn = document.createElement("button");
+      stampBtn.type = "button";
+      stampBtn.className = "stamp-btn";
+      stampBtn.setAttribute("aria-label", done ? "달성 취소" : "달성 체크");
+      stampBtn.onclick = () => toggleDone(item.id);
+      const circle = document.createElement("span");
+      circle.className = "stamp-circle";
+      circle.textContent = "✓";
+      stampBtn.appendChild(circle);
+
+      const body = document.createElement("div");
+      body.className = "item-body";
+      body.onclick = () => openModal(item);
+
+      const top = document.createElement("div");
+      top.className = "item-top";
+      const num = document.createElement("span");
+      num.className = "item-num";
+      num.textContent = String(item.id).padStart(2, "0");
+      const text = document.createElement("span");
+      text.className = "item-text";
+      text.textContent = item.text;
+      top.append(num, text);
+      body.appendChild(top);
+
+      if (date || note) {
+        const meta = document.createElement("div");
+        meta.className = "item-meta";
+        if (date) {
+          const dt = document.createElement("span");
+          dt.className = "meta-tag";
+          dt.textContent = `📅 ${date}`;
+          meta.appendChild(dt);
+        }
+        if (note) {
+          const nt = document.createElement("span");
+          nt.className = "meta-tag";
+          nt.textContent = `📝 ${note.length > 26 ? note.slice(0, 26) + "…" : note}`;
+          meta.appendChild(nt);
+        }
+        body.appendChild(meta);
+      }
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "edit-btn";
+      editBtn.setAttribute("aria-label", "메모 편집");
+      editBtn.textContent = "⋯";
+      editBtn.onclick = () => openModal(item);
+
+      row.append(stampBtn, body, editBtn);
+      return row;
+    }
+
+    function renderList() {
+      const all = getAllItems();
+      const q = searchQuery.trim().toLowerCase();
+      const listSection = document.getElementById("listSection");
+      listSection.innerHTML = "";
+
+      const filtered = all.filter(it => {
+        if (activeFilter === "done" && !isDone(it.id)) return false;
+        if (activeFilter === "todo" && isDone(it.id)) return false;
+        if (!["all", "done", "todo"].includes(activeFilter) && it.cat !== activeFilter) return false;
+        if (q) {
+          const note = getNote(it.id).toLowerCase();
+          return it.text.toLowerCase().includes(q) || note.includes(q) || String(it.id).includes(q);
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = activeFilter === "done"
+          ? "아직 도장 찍은 버킷이 없어. 첫 도장 기다리는 중!"
+          : "조건에 맞는 버킷리스트가 없어.";
+        listSection.appendChild(empty);
+        return;
+      }
+
+      CATEGORIES.forEach(cat => {
+        const catItems = filtered.filter(it => it.cat === cat.id);
+        if (!catItems.length) return;
+        const doneInCat = catItems.filter(it => isDone(it.id)).length;
+
+        const group = document.createElement("section");
+        group.className = "cat-group";
+
+        const head = document.createElement("div");
+        head.className = "cat-head";
+        const title = document.createElement("span");
+        title.textContent = cat.label;
+        const count = document.createElement("span");
+        count.className = "cat-count";
+        count.textContent = `${doneInCat} / ${catItems.length}`;
+        head.append(title, count);
+
+        const grid = document.createElement("div");
+        grid.className = "items-grid";
+        catItems.forEach(it => grid.appendChild(createItemEl(it)));
+
+        group.append(head, grid);
+        listSection.appendChild(group);
+      });
+    }
+
+    function render() {
+      const all = getAllItems();
+      renderStats(all);
+      renderList();
+    }
+
+    function openAddPanel() {
+      const panel = document.getElementById("addPanel");
+      const nextId = nextCustomId();
+      document.getElementById("addPanelTitle").textContent = `✨ 새 버킷리스트 추가 (${nextId}번)`;
+      panel.classList.add("open");
+      document.getElementById("newItemText").focus();
+    }
+
+    function closeAddPanel() {
+      document.getElementById("addPanel").classList.remove("open");
+      document.getElementById("newItemText").value = "";
+    }
+
+    function saveNewItem() {
+      const text = document.getElementById("newItemText").value.trim();
+      const cat = document.getElementById("newItemCat").value;
+      if (!text) {
+        showToast("하고 싶은 일을 입력해 줘!");
+        return;
+      }
+      const id = nextCustomId();
+      localStorage.setItem("custom_" + id, JSON.stringify({ text, cat }));
+      closeAddPanel();
+      showToast(`${id}번 버킷 추가했어 ✨`);
+      render();
+    }
+
+    function openModal(item) {
+      editingId = item.id;
+      document.getElementById("modalTitle").textContent = `${String(item.id).padStart(2, "0")}. ${item.text}`;
+      document.getElementById("modalDateInput").value = getDate(item.id);
+      document.getElementById("modalNoteInput").value = getNote(item.id);
+
+      const customWrap = document.getElementById("customTextWrap");
+      const deleteBtn = document.getElementById("modalDeleteBtn");
+      if (item.custom) {
+        customWrap.style.display = "block";
+        deleteBtn.style.display = "inline-flex";
+        document.getElementById("modalTextInput").value = item.text;
+      } else {
+        customWrap.style.display = "none";
+        deleteBtn.style.display = "none";
+      }
+
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      editingId = null;
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    function saveModal() {
+      if (editingId === null) return;
+      const date = document.getElementById("modalDateInput").value;
+      const note = document.getElementById("modalNoteInput").value.trim();
+      if (date) localStorage.setItem("date_" + editingId, date);
+      else localStorage.removeItem("date_" + editingId);
+      if (note) localStorage.setItem("note_" + editingId, note);
+      else localStorage.removeItem("note_" + editingId);
+
+      const customKey = "custom_" + editingId;
+      const existing = localStorage.getItem(customKey);
+      if (existing) {
+        const newText = document.getElementById("modalTextInput").value.trim();
+        if (newText) {
+          try {
+            const parsed = JSON.parse(existing);
+            localStorage.setItem(customKey, JSON.stringify({ ...parsed, text: newText }));
+          } catch (_) {}
+        }
+      }
+
+      closeModal();
+      showToast("저장했어!");
+      render();
+    }
+
+    function deleteModalItem() {
+      if (editingId === null) return;
+      localStorage.removeItem("custom_" + editingId);
+      localStorage.removeItem("done_" + editingId);
+      localStorage.removeItem("date_" + editingId);
+      localStorage.removeItem("note_" + editingId);
+      closeModal();
+      showToast("삭제했어");
+      render();
+    }
+
+    function pickRandom() {
+      const todos = getAllItems().filter(it => !isDone(it.id));
+      if (!todos.length) {
+        showToast("우와 전부 다 이뤘어! 🎉");
+        return;
+      }
+      const pick = todos[Math.floor(Math.random() * todos.length)];
+      currentSpotlightId = pick.id;
+      document.getElementById("spotlightText").textContent = `${String(pick.id).padStart(2, "0")}. ${pick.text}`;
+      document.getElementById("spotlight").classList.add("open");
+    }
+
+    // Populate category select
+    const catSel = document.getElementById("newItemCat");
+    CATEGORIES.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c.id;
+      opt.textContent = c.label;
+      catSel.appendChild(opt);
+    });
+
+    // Wire events
+    document.getElementById("searchInput").addEventListener("input", e => {
+      searchQuery = e.target.value;
+      renderList();
+    });
+    document.getElementById("addToggleBtn").onclick = () => {
+      const panel = document.getElementById("addPanel");
+      if (panel.classList.contains("open")) closeAddPanel();
+      else openAddPanel();
+    };
+    document.getElementById("openSlotsAddBtn").onclick = openAddPanel;
+    document.getElementById("cancelAddBtn").onclick = closeAddPanel;
+    document.getElementById("saveAddBtn").onclick = saveNewItem;
+    document.getElementById("newItemText").addEventListener("keydown", e => {
+      if (e.key === "Enter") saveNewItem();
+    });
+
+    document.getElementById("randomBtn").onclick = pickRandom;
+    document.getElementById("spotlightAgainBtn").onclick = pickRandom;
+    document.getElementById("closeSpotlight").onclick = () => {
+      document.getElementById("spotlight").classList.remove("open");
+    };
+    document.getElementById("spotlightDoneBtn").onclick = () => {
+      if (currentSpotlightId !== null && !isDone(currentSpotlightId)) {
+        toggleDone(currentSpotlightId);
+      }
+      document.getElementById("spotlight").classList.remove("open");
+    };
+
+    document.getElementById("modalCancelBtn").onclick = closeModal;
+    document.getElementById("modalSaveBtn").onclick = saveModal;
+    document.getElementById("modalDeleteBtn").onclick = deleteModalItem;
+    document.getElementById("modalBackdrop").addEventListener("click", e => {
+      if (e.target === e.currentTarget) closeModal();
+    });
+
+    renderChips();
+    render();
+  </script>
+</body>
+</html>
